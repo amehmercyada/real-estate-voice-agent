@@ -1,0 +1,7 @@
+{
+  "name": "real-estate-voice-agent",
+  "version": "1.0.0",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4"
+  }
+}
