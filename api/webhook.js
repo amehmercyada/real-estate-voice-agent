@@ -65,6 +65,7 @@ async function handleCheckAvailability(payload, res) {
     .eq('is_active', true);
 
   if (windowsError) {
+    console.error('Error fetching availability windows:', windowsError);
     return res.status(500).json({ status: 'error', message: 'Could not fetch availability' });
   }
 
@@ -74,6 +75,7 @@ async function handleCheckAvailability(payload, res) {
     .eq('viewing_date', requestedDate);
 
   if (viewingsError) {
+    console.error('Error fetching viewings:', viewingsError);
     return res.status(500).json({ status: 'error', message: 'Could not fetch viewings' });
   }
 
@@ -112,6 +114,7 @@ async function handleBookViewing(payload, res) {
     .gt('end_time', start_time);
 
   if (conflictError) {
+    console.error('Error checking for conflicts:', conflictError);
     return res.status(500).json({ status: 'error', message: 'Could not verify availability' });
   }
 
@@ -129,6 +132,7 @@ async function handleBookViewing(payload, res) {
     .single();
 
   if (insertError) {
+    console.error('Error creating viewing:', insertError);
     return res.status(500).json({ status: 'error', message: 'Could not book viewing' });
   }
 
@@ -152,6 +156,7 @@ async function handleLogLead(payload, res) {
     .insert([{ caller_name, caller_phone, property_interest, budget, timeline, message }]);
 
   if (error) {
+    console.error('Error logging lead:', error);
     return res.status(500).json({ status: 'error', message: 'Could not log lead' });
   }
 
