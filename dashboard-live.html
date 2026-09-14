@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Harbor View Realty — Call Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1F2D3D;
+    --cream: #F6F1E7;
+    --brass: #B8873B;
+    --sage: #7C9070;
+    --ink: #2A2A2A;
+    --line: #DDD5C4;
+    --card: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 { font-family: 'Newsreader', serif; margin: 0; }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header .brand h1 { font-size: 28px; font-weight: 500; color: var(--navy); }
+  header .brand p { margin: 4px 0 0; color: #6B6459; font-size: 14px; }
+
+  .today { text-align: right; font-size: 14px; color: #6B6459; }
+  .today strong { display: block; color: var(--navy); font-size: 15px; font-weight: 600; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+
+  .stat .num { font-family: 'Newsreader', serif; font-size: 30px; color: var(--navy); line-height: 1; }
+  .stat .label { font-size: 13px; color: #6B6459; margin-top: 6px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .panel-head h2 { font-size: 18px; font-weight: 500; color: var(--navy); }
+  .panel-head span { font-size: 12px; color: #8A8375; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    text-align: left;
+    padding: 10px 20px;
+    font-weight: 500;
+    color: #6B6459;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+  tbody td { padding: 12px 20px; border-bottom: 1px solid #EFE9DC; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .name { font-weight: 600; color: var(--navy); }
+  .phone { color: #8A8375; font-size: 12.5px; }
+
+  .empty-state {
+    padding: 30px 20px;
+    text-align: center;
+    color: #8A8375;
+    font-size: 14px;
+  }
+
+  .viewing-list { list-style: none; margin: 0; padding: 4px 0; }
+  .viewing-list li { padding: 14px 20px; border-bottom: 1px solid #EFE9DC; display: flex; gap: 12px; }
+  .viewing-list li:last-child { border-bottom: none; }
+
+  .v-time { font-family: 'Newsreader', serif; font-size: 15px; color: var(--navy); min-width: 74px; }
+  .v-details .addr { font-weight: 600; font-size: 14px; }
+  .v-details .caller { font-size: 12.5px; color: #8A8375; margin-top: 2px; }
+
+  .outcomes { margin-top: 24px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; padding: 10px 20px; }
+  .bar-label { width: 130px; font-size: 13px; color: var(--ink); flex-shrink: 0; }
+  .bar-track { flex: 1; background: #EFE9DC; border-radius: 20px; height: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 20px; background: var(--sage); }
+  .bar-count { width: 26px; text-align: right; font-size: 13px; font-weight: 600; color: var(--navy); flex-shrink: 0; }
+
+  .loading { padding: 40px 20px; text-align: center; color: #8A8375; font-size: 14px; }
+
+  footer { margin-top: 40px; font-size: 12.5px; color: #8A8375; text-align: center; }
+  footer.error { color: #B5493C; }
+
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    thead { display: none; }
+    tbody td { display: block; padding: 6px 20px; border-bottom: none; }
+    tbody tr { border-bottom: 1px solid var(--line); padding: 10px 0; display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1>Harbor View Realty</h1>
+      <p>Call desk — AI voice agent activity</p>
+    </div>
+    <div class="today">
+      <strong id="today-date">—</strong>
+      <span id="data-status">Loading live data…</span>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="stat-calls">—</div><div class="label">Call records logged</div></div>
+    <div class="stat"><div class="num" id="stat-viewings">—</div><div class="label">Viewings booked</div></div>
+    <div class="stat"><div class="num" id="stat-leads">—</div><div class="label">Leads captured</div></div>
+    <div class="stat"><div class="num" id="stat-listings">—</div><div class="label">Active listings</div></div>
+  </div>
+
+  <div class="grid">
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Recent leads</h2>
+        <span id="leads-count">—</span>
+      </div>
+      <div id="leads-container"><div class="loading">Loading leads…</div></div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Upcoming viewings</h2>
+          <span id="viewings-count">—</span>
+        </div>
+        <div id="viewings-container"><div class="loading">Loading viewings…</div></div>
+      </div>
+
+      <div class="panel outcomes">
+        <div class="panel-head">
+          <h2>Call outcomes</h2>
+          <span>All time</span>
+        </div>
+        <div id="outcomes-container"><div class="loading">Loading outcomes…</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer id="footer-note">Connected to live Supabase data.</footer>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'https://whmaryhspljgptnzclhy.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndobWFyeWhzcGxqZ3B0bnpjbGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg4OTE4MzAsImV4cCI6MjEwNDQ2NzgzMH0.hz-g9uzdlbhSpYAY-pt5io53EYPPetJ2iEPeWmf6bv8';
+
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-US', {
+  weekday: 'long', month: 'short', day: 'numeric'
+});
+
+async function supaFetch(path) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    headers: {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+    }
+  });
+  if (!res.ok) throw new Error(`Failed to fetch ${path}: ${res.status}`);
+  return res.json();
+}
+
+function formatTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':');
+  const hour = parseInt(h, 10);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+  return `${displayHour}:${m} ${ampm}`;
+}
+
+function formatDateShort(d) {
+  if (!d) return '';
+  const date = new Date(d + 'T00:00:00');
+  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function tagForOutcome(outcome) {
+  if (!outcome) return 'new';
+  const o = outcome.toLowerCase();
+  if (o.includes('booked')) return 'hot';
+  if (o.includes('qualified')) return 'warm';
+  return 'new';
+}
+
+async function loadDashboard() {
+  try {
+    const [leads, viewings, listings, callRecords] = await Promise.all([
+      supaFetch('leads?select=*&order=created_at.desc&limit=10'),
+      supaFetch('viewings?select=*,listings(address)&order=viewing_date.asc&limit=10'),
+      supaFetch('listings?select=*&is_active=eq.true'),
+      supaFetch('call_records?select=*')
+    ]);
+
+    document.getElementById('data-status').textContent = 'Live data — updated just now';
+
+    // Stats
+    document.getElementById('stat-calls').textContent = callRecords.length;
+    document.getElementById('stat-viewings').textContent = viewings.length;
+    document.getElementById('stat-leads').textContent = leads.length;
+    document.getElementById('stat-listings').textContent = listings.length;
+
+    // Leads table
+    const leadsContainer = document.getElementById('leads-container');
+    document.getElementById('leads-count').textContent = `${leads.length} total`;
+    if (leads.length === 0) {
+      leadsContainer.innerHTML = '<div class="empty-state">No leads yet. They will show up here once calls come in.</div>';
+    } else {
+      leadsContainer.innerHTML = `
+        <table>
+          <thead><tr><th>Caller</th><th>Interested in</th><th>Budget</th><th>Timeline</th></tr></thead>
+          <tbody>
+            ${leads.map(l => `
+              <tr>
+                <td><div class="name">${l.caller_name || 'Unknown'}</div><div class="phone">${l.caller_phone}</div></td>
+                <td>${l.property_interest || '—'}</td>
+                <td>${l.budget || '—'}</td>
+                <td>${l.timeline || '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    // Viewings list
+    const viewingsContainer = document.getElementById('viewings-container');
+    document.getElementById('viewings-count').textContent = `${viewings.length} booked`;
+    if (viewings.length === 0) {
+      viewingsContainer.innerHTML = '<div class="empty-state">No viewings booked yet.</div>';
+    } else {
+      viewingsContainer.innerHTML = `
+        <ul class="viewing-list">
+          ${viewings.map(v => `
+            <li>
+              <div class="v-time">${formatDateShort(v.viewing_date)}<br>${formatTime(v.start_time)}</div>
+              <div class="v-details">
+                <div class="addr">${v.listings ? v.listings.address : 'Unknown property'}</div>
+                <div class="caller">${v.caller_name || v.caller_phone}</div>
+              </div>
+            </li>
+          `).join('')}
+        </ul>`;
+    }
+
+    // Call outcomes
+    const outcomesContainer = document.getElementById('outcomes-container');
+    if (callRecords.length === 0) {
+      outcomesContainer.innerHTML = '<div class="empty-state">No call records yet.</div>';
+    } else {
+      const counts = {};
+      callRecords.forEach(c => {
+        const key = c.outcome || 'Unknown';
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const max = Math.max(...Object.values(counts));
+      const colors = { 'Viewing Booked': 'var(--sage)', 'Qualified Lead': 'var(--brass)', 'Message Taken': 'var(--navy)' };
+      outcomesContainer.innerHTML = Object.entries(counts).map(([label, count]) => `
+        <div class="bar-row">
+          <div class="bar-label">${label}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(count/max*100)}%; background:${colors[label] || '#B7AF9C'};"></div></div>
+          <div class="bar-count">${count}</div>
+        </div>
+      `).join('');
+    }
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById('data-status').textContent = 'Connection error';
+    document.getElementById('footer-note').textContent = 'Could not load live data — check Supabase connection.';
+    document.getElementById('footer-note').classList.add('error');
+  }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
